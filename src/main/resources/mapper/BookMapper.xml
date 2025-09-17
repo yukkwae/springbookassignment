@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.multi.mapper.BookMapper">
+
+    <!-- 도서 목록 조회 (조건 검색 + 페이징) -->
+    <select id="selectBooks" parameterType="map" resultType="com.multi.dto.BookDTO">
+        SELECT * FROM book
+        <where>
+            <if test="searchType != null and keyword != null and keyword != ''">
+                <choose>
+                    <when test="searchType == 'title'">
+                        title LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                    <when test="searchType == 'author'">
+                        author LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                    <when test="searchType == 'publisher'">
+                        publisher LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                </choose>
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 도서 전체 개수 조회 (검색 조건 반영) -->
+    <select id="countBooks" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM book
+        <where>
+            <if test="searchType != null and keyword != null and keyword != ''">
+                <choose>
+                    <when test="searchType == 'title'">
+                        title LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                    <when test="searchType == 'author'">
+                        author LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                    <when test="searchType == 'publisher'">
+                        publisher LIKE CONCAT('%', #{keyword}, '%')
+                    </when>
+                </choose>
+            </if>
+        </where>
+    </select>
+
+    <!-- 도서 상세 조회 -->
+    <select id="selectBookById" parameterType="int" resultType="com.multi.dto.BookDTO">
+        SELECT * FROM book WHERE id = #{id}
+    </select>
+
+    <!-- 도서 등록 -->
+    <insert id="insertBook" parameterType="com.multi.dto.BookDTO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book (title, author, publisher, price)
+        VALUES (#{title}, #{author}, #{publisher}, #{price})
+    </insert>
+
+    <!-- 도서 수정 -->
+    <update id="updateBook" parameterType="com.multi.dto.BookDTO">
+        UPDATE book
+        SET title = #{title},
+            author = #{author},
+            publisher = #{publisher},
+            price = #{price}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 도서 삭제 -->
+    <delete id="deleteBook" parameterType="int">
+        DELETE FROM book WHERE id = #{id}
+    </delete>
+
+</mapper>
